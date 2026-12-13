@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Live Email DNS, DMARC, SPF, MX &amp; BIMI Grader — ClearStream</title>
+<meta name="description" content="Instant zero-signup Email DNS deliverability audit right in your browser: check MX, SPF RFC 7208 lookup count, DMARC policy, MTA-STS, and BIMI via live DNS-over-HTTPS.">
+<link rel="canonical" href="https://clearstream-api.github.io/tools/email-dns-checker/">
+<meta property="og:title" content="Free Live Email DNS, DMARC, SPF, MX &amp; BIMI Grader">
+<meta property="og:description" content="Audit any domain's email deliverability score (0–100 Grade A+) in 200ms with live DNS-over-HTTPS — zero signup, zero API keys.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClearStream Live Email DNS, DMARC & SPF Grader","url":"https://clearstream-api.github.io/tools/email-dns-checker/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+  :root { --bg:#0b0f17; --card:#121926; --card2:#0e1522; --border:#233046; --text:#e6edf7; --muted:#8fa3bf; --accent:#38bdf8; --green:#34d399; --amber:#fbbf24; --red:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  .wrap { max-width:980px; margin:0 auto; padding:32px 20px 72px; }
+  .crumb { font-size:13px; color:var(--muted); margin-bottom:14px; }
+  .crumb a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:clamp(26px,4vw,38px); margin:0 0 10px; letter-spacing:-0.02em; }
+  .lead { color:var(--muted); font-size:16px; margin:0 0 22px; max-width:780px; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  input[type=text] { flex:1; min-width:240px; background:var(--card); border:1px solid var(--border); color:var(--text); padding:12px 14px; border-radius:10px; font-size:15px; }
+  button { padding:12px 20px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#06121f; font-weight:700; font-size:14.5px; cursor:pointer; }
+  button.sec { background:var(--card); color:var(--text); border-color:var(--border); font-weight:600; padding:7px 12px; font-size:13px; }
+  .presets { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; align-items:center; font-size:13px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:20px; }
+  .top { display:flex; gap:20px; align-items:center; flex-wrap:wrap; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:18px; margin-bottom:18px; }
+  .score-ring { display:flex; align-items:baseline; gap:10px; }
+  .grade { font-size:42px; font-weight:800; line-height:1; }
+  .pts { font-size:18px; color:var(--muted); font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .kv { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .kv .k { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .kv .v { font-size:14.5px; font-weight:600; margin-top:4px; word-break:break-word; }
+  .ok { color:var(--green); } .warn { color:var(--amber); } .bad { color:var(--red); }
+  pre { background:#070b12; border:1px solid var(--border); border-radius:10px; padding:14px; overflow:auto; font-size:12.5px; color:#cbd5e1; max-height:320px; }
+  .cta { background:linear-gradient(135deg,#0f2238,#0d1a2b); border:1px solid #264a73; border-radius:14px; padding:22px; margin-top:26px; }
+  .cta h2 { margin:0 0 8px; font-size:19px; }
+  .cta p { margin:0 0 14px; color:var(--muted); font-size:14.5px; }
+  .cta-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:10px 16px; border-radius:9px; text-decoration:none; font-weight:600; font-size:14px; border:1px solid var(--border); color:var(--text); background:var(--card); }
+  .btn.primary { background:var(--accent); color:#06121f; border-color:var(--accent); }
+  .btn.green { background:var(--green); color:#042015; border-color:var(--green); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="/">ClearStream</a> / <a href="/#live-tools">Free Live Tools</a> / Email DNS Grader</div>
+  <h1>Live Email DNS, DMARC, SPF, MX &amp; BIMI Grader</h1>
+  <p class="lead">Runs live DNS-over-HTTPS queries directly from your browser — zero signup, zero API key. Checks MX provider, SPF RFC 7208 10-lookup limit, DMARC enforcement (<code>p=reject</code>), MTA-STS, and BIMI.</p>
+
+  <form class="bar" onsubmit="event.preventDefault(); runAudit();">
+    <input id="domainInput" type="text" placeholder="Enter domain (e.g. stripe.com, apify.com)" value="apify.com" autocomplete="off" spellcheck="false">
+    <button type="submit" id="runBtn">Audit Domain</button>
+  </form>
+  <div class="presets">
+    <span>Try live:</span>
+    <button type="button" class="sec" onclick="pick('apify.com')">apify.com</button>
+    <button type="button" class="sec" onclick="pick('stripe.com')">stripe.com</button>
+    <button type="button" class="sec" onclick="pick('shopify.com')">shopify.com</button>
+    <button type="button" class="sec" onclick="pick('openai.com')">openai.com</button>
+    <button type="button" class="sec" onclick="pick('github.com')">github.com</button>
+  </div>
+
+  <div id="statusBox" class="card hidden"></div>
+
+  <div id="resultCard" class="card hidden">
+    <div class="top">
+      <div>
+        <div style="font-size:13px;color:var(--muted);">LIVE AUDIT RESULT</div>
+        <div id="resDomain" style="font-size:22px;font-weight:700;"></div>
+      </div>
+      <div class="score-ring">
+        <span id="resGrade" class="grade"></span>
+        <span id="resScore" class="pts"></span>
+      </div>
+    </div>
+    <div class="grid" id="resGrid"></div>
+    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;color:var(--muted);">RAW JSON REPORT</strong>
+      <button type="button" class="sec" onclick="copyJson()">Copy JSON</button>
+    </div>
+    <pre id="resJson"></pre>
+  </div>
+
+  <div class="cta">
+    <h2>Need Bulk SMTP + Catch-All + Disposable Verification for 10,000 Leads?</h2>
+    <p>Browser DNS checks can't run live SMTP MX handshakes or batch 50k domains in CI. Scale cleanly with ClearStream's pure-HTTP 256 MB Apify Actor (<strong>$0.69 / 1,000 emails</strong>, <strong>$5/mo free credit</strong> = ~7,200 free verifications) or automate in GitHub Actions / CLI:</p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://apify.com/clearstream/email-verifier-smtp-mx-api" target="_blank" rel="noopener">Run Bulk Email Verifier on Apify ($5/mo free) →</a>
+      <a class="btn green" href="https://github.com/marketplace/actions/email-dns-dmarc-spf-deliverability-audit" target="_blank" rel="noopener">GitHub Marketplace Action →</a>
+      <a class="btn" href="https://pypi.org/project/clearstream-data/" target="_blank" rel="noopener">Python CLI: pip install clearstream-data</a>
+    </div>
+    <pre>npx -y email-dns-audit stripe.com --min-score 80
+# Or bulk verify emails in Python:
+# uvx --from clearstream-data clearstream email-dns stripe.com</pre>
+  </div>
+</div>
+<script>
+let lastReport = null;
+
+function pick(d) {
+  document.getElementById('domainInput').value = d;
+  runAudit();
+}
+
+function cleanDomain(raw) {
+  let s = (raw || '').trim().toLowerCase();
+  if (s.includes('@')) s = s.split('@').pop();
+  s = s.replace(/^https?:\/\//, '').split('/')[0].split(':')[0].replace(/^\.+|\.+$/g, '');
+  return s;
+}
+
+async function doh(name, type) {
+  const url = `https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${encodeURIComponent(type)}`;
+  const r = await fetch(url, { headers: { Accept: 'application/dns-json' } });
+  if (!r.ok) throw new Error(`DoH HTTP ${r.status}`);
+  return r.json();
+}
+
+function stripQuotes(txt) {
+  return (txt || '').replace(/^"|"$/g, '').replace(/"\s*"/g, '');
+}
+
+function detectProvider(mxHosts) {
+  const joined = mxHosts.join(' ').toLowerCase();
+  if (joined.includes('google.com') || joined.includes('googlemail.com')) return 'Google Workspace';
+  if (joined.includes('protection.outlook.com') || joined.includes('mail.eo.outlook.com')) return 'Microsoft 365';
+  if (joined.includes('protonmail.ch')) return 'Proton Mail';
+  if (joined.includes('fastmail.com') || joined.includes('messagingengine.com')) return 'Fastmail';
+  if (joined.includes('pphosted.com')) return 'Proofpoint';
+  if (joined.includes('mimecast.com')) return 'Mimecast';
+  if (joined.includes('mx.cloudflare.net')) return 'Cloudflare Email Routing';
+  if (joined.includes('amazonses.com')) return 'Amazon SES';
+  return mxHosts.length ? 'Custom / Self-Hosted' : 'None';
+}
+
+function countSpfLookups(spf) {
+  if (!spf) return 0;
+  const tokens = spf.split(/\s+/);
+  let n = 0;
+  for (const t of tokens) {
+    if (/^(?:[+\-~?])?(?:include:|a(?::|\/|$)|mx(?::|\/|$)|ptr(?::|$)|exists:|redirect=)/i.test(t)) n++;
+  }
+  return n;
+}
+
+function gradeFromScore(s) {
+  if (s >= 95) return ['A+', 'ok'];
+  if (s >= 85) return ['A', 'ok'];
+  if (s >= 75) return ['B', 'ok'];
+  if (s >= 60) return ['C', 'warn'];
+  if (s >= 45) return ['D', 'warn'];
+  return ['F', 'bad'];
+}
+
+async function runAudit() {
+  const domain = cleanDomain(document.getElementById('domainInput').value);
+  const statusBox = document.getElementById('statusBox');
+  const resultCard = document.getElementById('resultCard');
+  if (!domain || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(domain)) {
+    statusBox.classList.remove('hidden');
+    statusBox.innerHTML = '<span class="bad">Please enter a valid domain name (e.g. stripe.com).</span>';
+    resultCard.classList.add('hidden');
+    return;
+  }
+  statusBox.classList.remove('hidden');
+  statusBox.textContent = `Querying live MX, TXT/SPF, DMARC, MTA-STS, and BIMI records for ${domain}...`;
+  resultCard.classList.add('hidden');
+
+  try {
+    const [mxRes, txtRes, dmarcRes, stsRes, bimiRes] = await Promise.all([
+      doh(domain, 'MX'),
+      doh(domain, 'TXT'),
+      doh(`_dmarc.${domain}`, 'TXT'),
+      doh(`_mta-sts.${domain}`, 'TXT'),
+      doh(`default._bimi.${domain}`, 'TXT')
+    ]);
+
+    const mxRecords = (mxRes.Answer || []).filter(a => a.type === 15).map(a => a.data).sort();
+    const txtRecords = (txtRes.Answer || []).filter(a => a.type === 16).map(a => stripQuotes(a.data));
+    const spfRecord = txtRecords.find(t => /^v=spf1\b/i.test(t)) || null;
+    const dmarcTxts = (dmarcRes.Answer || []).filter(a => a.type === 16).map(a => stripQuotes(a.data));
+    const dmarcRecord = dmarcTxts.find(t => /^v=DMARC1\b/i.test(t)) || null;
+    const stsTxts = (stsRes.Answer || []).filter(a => a.type === 16).map(a => stripQuotes(a.data));
+    const mtaSts = stsTxts.find(t => /^v=STSv1\b/i.test(t)) || null;
+    const bimiTxts = (bimiRes.Answer || []).filter(a => a.type === 16).map(a => stripQuotes(a.data));
+    const bimi = bimiTxts.find(t => /^v=BIMI1\b/i.test(t)) || null;
+
+    const spfLookups = countSpfLookups(spfRecord);
+    const spfQualifier = spfRecord ? (/\-all\b/i.test(spfRecord) ? '-all (hardfail)' : /~all\b/i.test(spfRecord) ? '~all (softfail)' : /\?all\b/i.test(spfRecord) ? '?all (neutral)' : '+all (OPEN RELAY RISK)') : 'Missing';
+    const dmarcPolicyMatch = dmarcRecord ? dmarcRecord.match(/\bp=([a-z]+)/i) : null;
+    const dmarcPolicy = dmarcPolicyMatch ? dmarcPolicyMatch[1].toLowerCase() : 'missing';
+    const hasRua = Boolean(dmarcRecord && /\brua=/i.test(dmarcRecord));
+
+    let score = 0;
+    const notes = [];
+    if (mxRecords.length) { score += 25; } else { notes.push('No MX records found'); }
+    if (spfRecord) {
+      score += 20;
+      if (spfLookups <= 10) score += 10; else notes.push(`SPF exceeds RFC 7208 10-lookup limit (${spfLookups})`);
+      if (/\-all\b|~all\b/i.test(spfRecord)) score += 5; else notes.push('SPF missing -all or ~all enforcement');
+    } else {
+      notes.push('Missing SPF (v=spf1) record');
+    }
+    if (dmarcRecord) {
+      score += 15;
+      if (dmarcPolicy === 'reject') score += 15;
+      else if (dmarcPolicy === 'quarantine') { score += 10; notes.push('DMARC p=quarantine (upgrade to p=reject for full protection)'); }
+      else { score += 3; notes.push('DMARC p=none (monitoring only — spoofable)'); }
+      if (hasRua) score += 5; else notes.push('DMARC missing rua= aggregate reporting URI');
+    } else {
+      notes.push('Missing DMARC (_dmarc) record');
+    }
+    if (mtaSts) score += 3;
+    if (bimi) score += 2;
+    score = Math.min(100, score);
+
+    const [grade, cls] = gradeFromScore(score);
+    const provider = detectProvider(mxRecords);
+    lastReport = {
+      domain, score, grade, provider,
+      mx: mxRecords,
+      spf: { record: spfRecord, qualifier: spfQualifier, dnsLookups: spfLookups, rfc7208Valid: Boolean(spfRecord && spfLookups <= 10) },
+      dmarc: { record: dmarcRecord, policy: dmarcPolicy, hasRua },
+      mtaSts: Boolean(mtaSts),
+      bimi: Boolean(bimi),
+      recommendations: notes,
+      checkedAt: new Date().toISOString()
+    };
+
+    document.getElementById('resDomain').textContent = domain;
+    const gEl = document.getElementById('resGrade');
+    gEl.textContent = grade;
+    gEl.className = `grade ${cls}`;
+    document.getElementById('resScore').textContent = `${score} / 100`;
+
+    const items = [
+      ['MX Provider', `${provider} (${mxRecords.length} MX)`, mxRecords.length ? 'ok' : 'bad'],
+      ['SPF Status', spfRecord ? `${spfQualifier} · ${spfLookups}/10 lookups` : 'Missing SPF', spfRecord && spfLookups <= 10 ? 'ok' : 'bad'],
+      ['DMARC Policy', dmarcRecord ? `p=${dmarcPolicy}${hasRua ? ' · rua= set' : ' · no rua='}` : 'Missing DMARC', dmarcPolicy === 'reject' ? 'ok' : dmarcPolicy === 'quarantine' ? 'warn' : 'bad'],
+      ['MTA-STS / BIMI', `MTA-STS: ${mtaSts ? 'Active' : 'Not set'} · BIMI: ${bimi ? 'Active' : 'Not set'}`, mtaSts ? 'ok' : 'warn']
+    ];
+    document.getElementById('resGrid').innerHTML = items.map(([k, v, c]) =>
+      `<div class="kv"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`
+    ).join('');
+    document.getElementById('resJson').textContent = JSON.stringify(lastReport, null, 2);
+
+    statusBox.classList.add('hidden');
+    resultCard.classList.remove('hidden');
+  } catch (err) {
+    statusBox.innerHTML = `<span class="bad">Audit failed: ${err.message}</span>`;
+  }
+}
+
+function copyJson() {
+  if (!lastReport) return;
+  navigator.clipboard.writeText(JSON.stringify(lastReport, null, 2));
+}
+
+runAudit();
+</script>
+</body>
+</html>

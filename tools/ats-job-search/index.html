@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Live Greenhouse, Lever &amp; Ashby Tech Jobs Search + CSV Export — ClearStream</title>
+<meta name="description" content="Search live open engineering, AI, and product roles directly from Greenhouse, Lever, and Ashby job boards in your browser and export clean CSV or JSON with zero signup.">
+<link rel="canonical" href="https://clearstream-api.github.io/tools/ats-job-search/">
+<meta property="og:title" content="Free Live Greenhouse, Lever &amp; Ashby Tech Jobs Search + CSV Export">
+<meta property="og:description" content="Query Stripe, Anthropic, Linear, Figma, OpenAI, Palantir, or any Greenhouse/Lever/Ashby board live in your browser and export CSV/JSON.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClearStream Live Greenhouse, Lever & Ashby ATS Job Search","url":"https://clearstream-api.github.io/tools/ats-job-search/","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+  :root { --bg:#0b0f17; --card:#121926; --card2:#0e1522; --border:#233046; --text:#e6edf7; --muted:#8fa3bf; --accent:#38bdf8; --green:#34d399; --red:#f87171; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+  .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 72px; }
+  .crumb { font-size:13px; color:var(--muted); margin-bottom:14px; }
+  .crumb a { color:var(--accent); text-decoration:none; }
+  h1 { font-size:clamp(26px,4vw,38px); margin:0 0 10px; letter-spacing:-0.02em; }
+  .lead { color:var(--muted); font-size:16px; margin:0 0 22px; max-width:820px; }
+  .bar { display:grid; grid-template-columns:160px 1fr 1fr auto; gap:10px; margin-bottom:12px; }
+  @media (max-width: 780px) { .bar { grid-template-columns:1fr; } }
+  select, input[type=text] { background:var(--card); border:1px solid var(--border); color:var(--text); padding:11px 12px; border-radius:10px; font-size:14.5px; width:100%; }
+  button { padding:11px 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#06121f; font-weight:700; font-size:14px; cursor:pointer; }
+  button.sec { background:var(--card); color:var(--text); border-color:var(--border); font-weight:600; padding:7px 12px; font-size:13px; }
+  .presets { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; align-items:center; font-size:13px; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:20px; }
+  .meta-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; }
+  a { color:var(--accent); text-decoration:none; }
+  .cta { background:linear-gradient(135deg,#0f2238,#0d1a2b); border:1px solid #264a73; border-radius:14px; padding:22px; margin-top:26px; }
+  .cta h2 { margin:0 0 8px; font-size:19px; }
+  .cta p { margin:0 0 14px; color:var(--muted); font-size:14.5px; }
+  .cta-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:10px 16px; border-radius:9px; text-decoration:none; font-weight:600; font-size:14px; border:1px solid var(--border); color:var(--text); background:var(--card); }
+  .btn.primary { background:var(--accent); color:#06121f; border-color:var(--accent); }
+  .btn.green { background:var(--green); color:#042015; border-color:var(--green); }
+  pre { background:#070b12; border:1px solid var(--border); border-radius:10px; padding:12px; overflow:auto; font-size:12.5px; color:#cbd5e1; }
+  .hidden { display:none; }
+  .bad { color:var(--red); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="/">ClearStream</a> / <a href="/#live-tools">Free Live Tools</a> / ATS Tech Job Search</div>
+  <h1>Live Greenhouse, Lever &amp; Ashby Tech Job Board Explorer</h1>
+  <p class="lead">Fetches real-time open positions directly from official public ATS APIs (Greenhouse, Ashby, Lever) right inside your browser — filter by keyword/location and export CSV or JSON instantly with zero login.</p>
+
+  <form class="bar" onsubmit="event.preventDefault(); fetchJobs();">
+    <select id="provider">
+      <option value="greenhouse">Greenhouse</option>
+      <option value="ashby">Ashby</option>
+      <option value="lever">Lever</option>
+    </select>
+    <input id="slug" type="text" placeholder="Company board slug (e.g. stripe, linear, palantir)" value="stripe" spellcheck="false">
+    <input id="kw" type="text" placeholder="Filter keyword (e.g. engineer, remote, ai)" value="">
+    <button type="submit">Fetch Live Roles</button>
+  </form>
+
+  <div class="presets">
+    <span>Try live boards:</span>
+    <button type="button" class="sec" onclick="pick('greenhouse','stripe')">Stripe (Greenhouse)</button>
+    <button type="button" class="sec" onclick="pick('greenhouse','anthropic')">Anthropic (Greenhouse)</button>
+    <button type="button" class="sec" onclick="pick('greenhouse','figma')">Figma (Greenhouse)</button>
+    <button type="button" class="sec" onclick="pick('ashby','linear')">Linear (Ashby)</button>
+    <button type="button" class="sec" onclick="pick('ashby','openai')">OpenAI (Ashby)</button>
+    <button type="button" class="sec" onclick="pick('lever','palantir')">Palantir (Lever)</button>
+  </div>
+
+  <div id="statusBox" class="card hidden"></div>
+
+  <div id="resCard" class="card hidden">
+    <div class="meta-bar">
+      <div><strong id="resSummary"></strong></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="sec" onclick="downloadCsv()">Export CSV</button>
+        <button type="button" class="sec" onclick="downloadJson()">Export JSON</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Role Title</th><th>Department</th><th>Location</th><th>Apply</th></tr></thead>
+        <tbody id="jobsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cta">
+    <h2>Monitor 500+ Competitor Hiring Boards Daily for Sales Signals &amp; Recruiting?</h2>
+    <p>Batch-scrape Greenhouse, Lever, Ashby, Workable, SmartRecruiters, and Remotive with automatic new-posting deduplication (<code>onlyNewItems: true</code> = <strong>$0</strong> on unchanged jobs) at <strong>$3.50 / 1,000 jobs</strong> (<strong>$5/mo free credit</strong> = ~1,400 free roles):</p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://apify.com/clearstream/ats-tech-jobs-boards-api" target="_blank" rel="noopener">Run Bulk ATS Monitor on Apify ($5/mo free) →</a>
+      <a class="btn green" href="https://github.com/marketplace/actions/greenhouse-lever-ashby-ats-jobs-monitor" target="_blank" rel="noopener">GitHub Marketplace Action →</a>
+      <a class="btn" href="https://pypi.org/project/clearstream-data/" target="_blank" rel="noopener">Python CLI: clearstream ats</a>
+    </div>
+    <pre>npx -y ats-jobs-monitor stripe:greenhouse linear:ashby --keywords "staff,ai"
+# Or via Python:
+# uvx --from clearstream-data clearstream ats linear:ashby --keywords engineer</pre>
+  </div>
+</div>
+<script>
+let currentJobs = [];
+
+function pick(prov, slug) {
+  document.getElementById('provider').value = prov;
+  document.getElementById('slug').value = slug;
+  fetchJobs();
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function fetchJobs() {
+  const prov = document.getElementById('provider').value;
+  const slug = document.getElementById('slug').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  const kw = document.getElementById('kw').value.trim().toLowerCase();
+  const statusBox = document.getElementById('statusBox');
+  const resCard = document.getElementById('resCard');
+  if (!slug) return;
+
+  statusBox.classList.remove('hidden');
+  statusBox.textContent = `Fetching live ${prov} board for "${slug}"...`;
+  resCard.classList.add('hidden');
+
+  try {
+    let rows = [];
+    if (prov === 'greenhouse') {
+      const r = await fetch(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs?content=false`);
+      if (!r.ok) throw new Error(`Greenhouse HTTP ${r.status} (check slug)`);
+      const d = await r.json();
+      rows = (d.jobs || []).map(j => ({
+        provider: 'greenhouse', company: slug, id: String(j.id),
+        title: j.title || '', department: (j.departments && j.departments[0] && j.departments[0].name) || '',
+        location: (j.location && j.location.name) || '', url: j.absolute_url || ''
+      }));
+    } else if (prov === 'ashby') {
+      const r = await fetch(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`);
+      if (!r.ok) throw new Error(`Ashby HTTP ${r.status} (check slug)`);
+      const d = await r.json();
+      rows = (d.jobs || []).map(j => ({
+        provider: 'ashby', company: slug, id: String(j.id || ''),
+        title: j.title || '', department: j.department || j.team || '',
+        location: j.location || (j.isRemote ? 'Remote' : ''), url: j.jobUrl || j.applyUrl || ''
+      }));
+    } else {
+      const r = await fetch(`https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`);
+      if (!r.ok) throw new Error(`Lever HTTP ${r.status} (check slug)`);
+      const d = await r.json();
+      rows = (Array.isArray(d) ? d : []).map(j => ({
+        provider: 'lever', company: slug, id: String(j.id || ''),
+        title: j.text || '', department: (j.categories && (j.categories.department || j.categories.team)) || '',
+        location: (j.categories && j.categories.location) || '', url: j.hostedUrl || j.applyUrl || ''
+      }));
+    }
+
+    const total = rows.length;
+    if (kw) {
+      const terms = kw.split(/[,\s]+/).filter(Boolean);
+      rows = rows.filter(r => {
+        const hay = `${r.title} ${r.department} ${r.location}`.toLowerCase();
+        return terms.some(t => hay.includes(t));
+      });
+    }
+    currentJobs = rows;
+    document.getElementById('resSummary').textContent = `${slug} (${prov}): ${rows.length} matching roles (${total} total live)`;
+    const shown = rows.slice(0, 100);
+    document.getElementById('jobsBody').innerHTML = shown.map(r =>
+      `<tr><td><strong>${esc(r.title)}</strong></td><td>${esc(r.department || '—')}</td><td>${esc(r.location || '—')}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener">Open →</a></td></tr>`
+    ).join('') || '<tr><td colspan="4">No matching roles found.</td></tr>';
+
+    statusBox.classList.add('hidden');
+    resCard.classList.remove('hidden');
+  } catch (err) {
+    statusBox.innerHTML = `<span class="bad">Failed: ${esc(err.message)}</span>`;
+  }
+}
+
+function downloadBlob(content, mime, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+  a.download = filename;
+  a.click();
+}
+
+function downloadCsv() {
+  if (!currentJobs.length) return;
+  const cols = ['provider', 'company', 'id', 'title', 'department', 'location', 'url'];
+  const csv = [cols.join(','), ...currentJobs.map(r => cols.map(c => `"${String(r[c] || '').replace(/"/g, '""')}"`).join(','))].join('\n');
+  downloadBlob(csv, 'text/csv;charset=utf-8', `${currentJobs[0].company}_jobs.csv`);
+}
+
+function downloadJson() {
+  if (!currentJobs.length) return;
+  downloadBlob(JSON.stringify(currentJobs, null, 2), 'application/json', `${currentJobs[0].company}_jobs.json`);
+}
+
+fetchJobs();
+</script>
+</body>
+</html>
